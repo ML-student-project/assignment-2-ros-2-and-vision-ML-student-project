@@ -15,8 +15,8 @@ setup(
     zip_safe=True,
     maintainer='aisd',
     maintainer_email='tam00048@algonquinlive.com',
-    description='TODO: Package description',
-    license='TODO: License declaration',
+    description='AISD Speaking Package.',
+    license='No License.',
     extras_require={
         'test': [
             'pytest',
@@ -24,6 +24,8 @@ setup(
     },
     entry_points={
         'console_scripts': [
+        'speak = aisd_speaking.speak:main',
+        'speak_client = aisd_speaking.speak_client:main',
         ],
     },
 )

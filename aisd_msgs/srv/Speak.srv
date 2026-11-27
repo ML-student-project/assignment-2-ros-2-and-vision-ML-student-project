@@ -1,0 +1,6 @@
+# Request: Text to speak
+string text
+---
+# Response: Status of the operation
+bool success
+string message   
