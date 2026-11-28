@@ -1,6 +1,5 @@
 # Request: Text to speak
-string text
+string words
 ---
 # Response: Status of the operation
-bool success
-string message   
+string response
