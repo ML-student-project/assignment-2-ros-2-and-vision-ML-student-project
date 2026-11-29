@@ -18,27 +18,16 @@ class SpeakService(Node):
         self.srv = self.create_service(Speak, 'speak', self.speak_callback)
 
     def speak_callback(self, request, response):
-        self.get_logger().info('KT: speak_callback: I heard: "%s"' % request.words)
 
-        try:
-            with io.BytesIO() as f:
-                gTTS(text=request.words, lang='en').write_to_fp(f)
-                f.seek(0)
-                song = AudioSegment.from_file(f, format="mp3")
-                
-                self.get_logger().info('KT: Starting audio playback')
+        with io.BytesIO() as f:                                  # Start streaming to memory buffer
+            gTTS(text=request.words, lang='en').write_to_fp(f)   # Convert words to audio and write it to the buffer
+            f.seek(0)                                            # rewind to the beginning of buffer
+            song = AudioSegment.from_file(f, format="mp3")       # Load the audio data from the buffer into song
+             
+            play(song)                                           # Play the song
+            response.response = "OK"                             # set sewrvice response to OK
 
-                play(song)
-
-                self.get_logger().info('KT: Audio playback completed')
-
-            response.response = "OK"
-
-        except Exception as e:
-              self.get_logger().error(f'KT: Speak service failed: {e}')
-              response.response = f"ERROR: {str(e)}"
-
-        return response
+            return response                                      # return response to client.
 
 
 
