@@ -98,7 +98,7 @@ To deploy and run the project in a demonstration environment:
 <!-- TEAM -->
 ## TEAM
     K. Tam
-    G. Byron
+
 
 <!-- ACKNOWLEDGEMENTS -->
 ## ACKNOWLEDGEMENTS
