@@ -16,11 +16,13 @@ class SpeakClient(Node):
             String,
             'words',
             self.listener_callback,
-            10)
+            1)
         self.subscription  # prevent unused variable warning
 
     def listener_callback(self, msg):
         self.get_logger().info('I heard tgk: "%s"' % msg.data)
+
+        #KT - set flag to stop playing any recordings.
         response = self.send_request('I heard: "%s"' % msg.data)
         self.get_logger().info('I got tgk: "%s"' % response)
 

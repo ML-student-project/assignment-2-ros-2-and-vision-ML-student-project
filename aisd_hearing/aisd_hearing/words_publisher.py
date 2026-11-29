@@ -22,7 +22,7 @@ class WordsPublisher(Node):
             String,
             'recording',
             self.listener_callback,
-            10)
+            1)
         self.subscription  # prevent unused variable warning
 
         self.model = whisper.load_model("base")
