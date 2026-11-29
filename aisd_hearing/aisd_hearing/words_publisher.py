@@ -39,11 +39,7 @@ class WordsPublisher(Node):
         text.data = self.mystt(fs, msg.data)
         self.get_logger().info('I heard: "%s"' % text.data)
 
-        #KT
-        if text.data == "":
-            self.get_logger().info('KT: No words detected. ')
-        else:
-            self.publisher_.publish(text)
+        self.publisher_.publish(text)
 
     
     def mystt(self,fs, audio):

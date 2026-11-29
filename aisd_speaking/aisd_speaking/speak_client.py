@@ -18,13 +18,44 @@ class SpeakClient(Node):
             self.listener_callback,
             1)
         self.subscription  # prevent unused variable warning
+        self.word_msg_cnt = 0
+        self.word_msg_start_cnt = 0
+        self.speak_words = True
+        #self.skipping_word_msgs_done = True
 
     def listener_callback(self, msg):
-        self.get_logger().info('I heard tgk: "%s"' % msg.data)
+        
+        self.word_msg_cnt += 1
 
-        #KT - set flag to stop playing any recordings.
-        response = self.send_request('I heard: "%s"' % msg.data)
-        self.get_logger().info('I got tgk: "%s"' % response)
+        self.get_logger().info('I heard tgk: "%s"' % msg.data)
+        self.get_logger().info('msg_no (%s) length tgk: "%s"' % (self.word_msg_cnt, len(msg.data)))
+        self.get_logger().info('KT: speak_words = %s ' % str(self.speak_words)) 
+
+
+
+        if self.speak_words:
+            self.speak_words = False
+            self.word_msg_start_cnt = self.word_msg_cnt
+
+        #KT
+            if msg.data == "":
+                self.get_logger().info('KT: No words detected. ')
+                self.speak_words = True
+            else:
+                self.get_logger().info('KT: Sending request to speak service.')
+                response = self.send_request('I heard: "%s"' % msg.data)
+                
+        else:
+            # Skip the next  word messages to avoid overlapping speech. 
+            if self.word_msg_cnt - self.word_msg_start_cnt < 3:
+                self.get_logger().info('KT: mgs:(%s) - Skipping this word message to avoid overlapping speech.' % self.word_msg_cnt )
+                #self.skipping_word_msgs_done = False
+            else:
+                self.speak_words = True
+                self.get_logger().info('KT: Ready to speak again.')
+
+        
+
 
     def send_request(self, text):
         self.req.words = text
@@ -39,11 +70,13 @@ class SpeakClient(Node):
         result = future.result()
     
         self.get_logger().info(
-            f'Response received: {result}'
+            f'Response callback received: {result}'
         )
 
         # Start recording.
-        #self.kt_send_rec_publisher("false")
+        #if self.skipping_word_msgs_done :
+        #    self.speak_words = True
+        #    self.get_logger().info('KT: Ready to speak again.')
 
 
 def main(args=None):
