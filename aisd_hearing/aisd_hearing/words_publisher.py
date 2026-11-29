@@ -38,8 +38,14 @@ class WordsPublisher(Node):
         text = String()
         text.data = self.mystt(fs, msg.data)
         self.get_logger().info('I heard: "%s"' % text.data)
-        self.publisher_.publish(text)
 
+        #KT
+        if text.data == "":
+            self.get_logger().info('KT: No words detected. ')
+        else:
+            self.publisher_.publish(text)
+
+    
     def mystt(self,fs, audio):
         transcription = self.model.transcribe(audio,fp16=False, language='English')
         self.get_logger().info('transcribe_result is: "%s"' % transcription['text'])

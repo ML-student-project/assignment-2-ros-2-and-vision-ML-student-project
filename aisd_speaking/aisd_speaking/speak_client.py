@@ -27,8 +27,22 @@ class SpeakClient(Node):
     def send_request(self, text):
         self.req.words = text
         self.future = self.cli.call_async(self.req)
-        rclpy.spin_until_future_complete(self, self.future)
+       # rclpy.spin_until_future_complete(self, self.future)
+        self.future.add_done_callback(self.response_callback)
+        #self.executor.spin_until_future_complete(self.future)
         return self.future.result()
+
+    def response_callback(self, future):
+    
+        result = future.result()
+    
+        self.get_logger().info(
+            f'Response received: {result}'
+        )
+
+        # Start recording.
+        #self.kt_send_rec_publisher("false")
+
 
 def main(args=None):
 
