@@ -27,12 +27,14 @@ class RecordingPublisher(Node):
         self.publisher_ = self.create_publisher(String, 'recording', 10)
         self.listening = False
         self.create_timer(1,self.listen) # check once per second
+        self.get_logger().info('RecordingPublisher: initialized')
 
     def listen(self):
         if self.listening:
             return
         else:
             self.listening = True
+        self.get_logger().info('RecordingPublisher: listening')
         ##################################
         # TODO (not required for Assignment 3) Change the audio_path to a parameter
         ##################################
@@ -57,6 +59,7 @@ class RecordingPublisher(Node):
             msg = String()
             msg.data = audio_file
             self.publisher_.publish(msg)
+            
 
 ##############################
 # There are 6 methods needed from unr_deepspeech_client.py

@@ -13,6 +13,7 @@ import glob
 import os
 
 import whisper
+import time
 
 class WordsPublisher(Node):
     def __init__(self):
@@ -22,10 +23,17 @@ class WordsPublisher(Node):
             String,
             'recording',
             self.listener_callback,
-            1)
+            10)
         self.subscription  # prevent unused variable warning
 
-        self.model = whisper.load_model("base")
+        start = time.perf_counter()
+        self.get_logger().info('KT: starting whisper model load')
+        self.model = whisper.load_model("small")
+        #self.model = whisper.load_model("base")
+        self.get_logger().info('KT: end whisper model load')
+        end = time.perf_counter()
+        elapsed = end - start
+        self.get_logger().info('KT: whisper model load time: %f seconds' % elapsed)
 
     def listener_callback(self, msg):
         self.get_logger().info('whisper is analysing: "%s"' % msg.data)
