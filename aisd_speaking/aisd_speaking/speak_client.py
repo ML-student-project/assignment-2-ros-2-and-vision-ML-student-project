@@ -32,25 +32,43 @@ class SpeakClient(Node):
         self.get_logger().info('KT: msg_no (%s) length tgk: "%s"' % (self.word_msg_cnt, len(msg.data)))
 #        self.get_logger().info('KT: speak_words = %s ' % str(self.speak_words)) 
 
-        # Check if "I Heard" appears in the message.
+        # Preprocess msg.
         msg_lowercase = msg.data.lower()
-        index = msg_lowercase.find("i heard")
+        index_i_heard = msg_lowercase.find("i heard")
+        index_end_heard = msg_lowercase.find("stop heard")
+        new_msg = ""
+        speak_msg = False
 
 
-        if index == 0:
+
+        if index_i_heard == 0:
             self.get_logger().info('KT: msg.data starts with "I heard". Skipping.')
         elif msg.data == "":
             self.get_logger().info('KT: No words detected. ')
-        elif index == -1:
-            self.get_logger().info('KT: Sending request to speak service.')
-            response = self.send_request('I heard: "%s"' % msg.data)
+        elif (index_i_heard > 0 and index_end_heard > 0 ):
+            # Eg: xxxxx xxx I heard x x x end heard
+            new_msg = msg.data[0:index_i_heard]    # Get substring.
+            new_msg += msg.data[index_i_heard+1:]  # Get substring.
+            self.get_logger().info('KT new words: "%s"' % new_msg)
+            speak_msg = True
+        elif (index_i_heard > 0 and index_end_heard == -1 ):
+            # Eg:  xxxxx xxx I heard x x x 
+            new_msg = msg.data[0:index_i_heard]  # Get substring.
+            self.get_logger().info('KT new words: "%s"' % new_msg)
+            speak_msg = True
+        elif (index_i_heard == -1 and index_end_heard >=0 ):
+            # Eg:  xxxxx xxx end heard xx xx
+            new_msg = msg.data[index_end_heard+1:]  # Get substring.
+            self.get_logger().info('KT new words: "%s"' % new_msg)
+            speak_msg = True
         else:
-            new_msg = msg_lowercase[0:index]  # Get substring.
-            self.get_logger().info('KT: Sending Substring request to speak service.')
-            response = self.send_request('I heard: "%s"' % new_msg)
+            new_msg = msg.data
+            speak_msg = True
 
 
-
+        if speak_msg:
+            self.get_logger().info('KT: Sending request to speak service.')
+            response = self.send_request('I heard: "%s" stop heard' % new_msg)
 
 #       if index == -1:
 #           self.get_logger().info('KT: Sending request to speak service.')
