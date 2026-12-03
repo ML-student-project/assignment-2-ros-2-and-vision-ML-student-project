@@ -16,7 +16,7 @@ class SpeakClient(Node):
             String,
             'words',
             self.listener_callback,
-            10)
+            1)
         self.subscription  # prevent unused variable warning
 
         self.word_msg_cnt = 0
@@ -35,40 +35,53 @@ class SpeakClient(Node):
         # Preprocess msg.
         msg_lowercase = msg.data.lower()
         index_i_heard = msg_lowercase.find("i heard")
-        index_end_heard = msg_lowercase.find("stop heard")
+        index_end_heard = msg_lowercase.find(" stop")
         new_msg = ""
         speak_msg = False
 
+        self.get_logger().info('KT index_i_heard words: "%s"' % str(index_i_heard))
+        self.get_logger().info('KT index_end_heard: "%s"' % str(index_end_heard))
+
+#        if index_i_heard == 0 and  index_end_heard >= 0:
+#            self.get_logger().info('KT: msg.data starts with "I heard". Skipping.')
 
 
-        if index_i_heard == 0:
-            self.get_logger().info('KT: msg.data starts with "I heard". Skipping.')
-        elif msg.data == "":
-            self.get_logger().info('KT: No words detected. ')
-        elif (index_i_heard > 0 and index_end_heard > 0 ):
-            # Eg: xxxxx xxx I heard x x x end heard
-            new_msg = msg.data[0:index_i_heard]    # Get substring.
-            new_msg += msg.data[index_i_heard+1:]  # Get substring.
-            self.get_logger().info('KT new words: "%s"' % new_msg)
-            speak_msg = True
-        elif (index_i_heard > 0 and index_end_heard == -1 ):
+        if (index_i_heard >= 0 and index_end_heard == -1 ):
             # Eg:  xxxxx xxx I heard x x x 
-            new_msg = msg.data[0:index_i_heard]  # Get substring.
+            if index_i_heard == 0:
+                new_msg = ""
+            else:
+                new_msg = msg.data[0:index_i_heard]  # Get substring.
+
             self.get_logger().info('KT new words: "%s"' % new_msg)
             speak_msg = True
+
         elif (index_i_heard == -1 and index_end_heard >=0 ):
             # Eg:  xxxxx xxx end heard xx xx
-            new_msg = msg.data[index_end_heard+1:]  # Get substring.
+            new_msg = msg.data[index_end_heard+9:]  # Get substring.
+            self.get_logger().info('KT new words: "%s"' % new_msg)
+            speak_msg = True
+
+        elif (index_i_heard >= 0 and index_end_heard >= 0 ):
+            # Eg: xxxxx xxx I heard x x x end heard
+
+            if index_i_heard == 0:
+                new_msg = msg.data[index_end_heard+9:]    # Get substring.
+            else:
+                new_msg = msg.data[0:index_i_heard]    # Get substring.
+                new_msg += msg.data[index_end_heard+9:]  # Get substring.
+
             self.get_logger().info('KT new words: "%s"' % new_msg)
             speak_msg = True
         else:
             new_msg = msg.data
             speak_msg = True
 
-
-        if speak_msg:
+        if msg.data == "" or new_msg == "":
+            self.get_logger().info('KT: No words detected. ')
+        else:
             self.get_logger().info('KT: Sending request to speak service.')
-            response = self.send_request('I heard: "%s" stop heard' % new_msg)
+            response = self.send_request('I heard: "%s" stop ' % new_msg)
 
 #       if index == -1:
 #           self.get_logger().info('KT: Sending request to speak service.')
