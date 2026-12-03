@@ -16,7 +16,7 @@ class SpeakClient(Node):
             String,
             'words',
             self.listener_callback,
-            1)
+            10)
         self.subscription  # prevent unused variable warning
 
         self.word_msg_cnt = 0
@@ -30,29 +30,60 @@ class SpeakClient(Node):
 
         self.get_logger().info('I heard tgk: "%s"' % msg.data)
         self.get_logger().info('KT: msg_no (%s) length tgk: "%s"' % (self.word_msg_cnt, len(msg.data)))
-        self.get_logger().info('KT: speak_words = %s ' % str(self.speak_words)) 
+#        self.get_logger().info('KT: speak_words = %s ' % str(self.speak_words)) 
+
+        # Check if "I Heard" appears in the message.
+        msg_lowercase = msg.data.lower()
+        index = msg_lowercase.find("i heard")
 
 
-
-        if self.speak_words:
-            self.speak_words = False
-            self.word_msg_start_cnt = self.word_msg_cnt
-
-            if msg.data == "":
-                self.get_logger().info('KT: No words detected. ')
-                self.speak_words = True
-            else:
-                self.get_logger().info('KT: Sending request to speak service.')
-                response = self.send_request('I heard: "%s"' % msg.data)
-                
+        if index == 0:
+            self.get_logger().info('KT: msg.data starts with "I heard". Skipping.')
+        elif msg.data == "":
+            self.get_logger().info('KT: No words detected. ')
+        elif index == -1:
+            self.get_logger().info('KT: Sending request to speak service.')
+            response = self.send_request('I heard: "%s"' % msg.data)
         else:
-            # Skip the next  word messages to avoid overlapping speech. 
-            if self.word_msg_cnt - self.word_msg_start_cnt < 3:
-                self.get_logger().info('KT: mgs:(%s) - Skipping this word message to avoid overlapping speech.' % self.word_msg_cnt )
+            new_msg = msg_lowercase[0:index]  # Get substring.
+            self.get_logger().info('KT: Sending Substring request to speak service.')
+            response = self.send_request('I heard: "%s"' % new_msg)
 
-            else:
-                self.speak_words = True
-                self.get_logger().info('KT: Ready to speak again.')
+
+
+
+#       if index == -1:
+#           self.get_logger().info('KT: Sending request to speak service.')
+#           response = self.send_request('I heard: "%s"' % msg.data)
+#       elif index == 0:
+#           self.get_logger().info('KT: msg.data starts with "I heard". Skipping.')
+#       elif msg.data == "":
+#           self.get_logger().info('KT: No words detected. ')
+#       else: # "I heard" appears somewhere in the message
+#           new_msg = msg_lowercase[0:index]  # Get substring.
+#           self.get_logger().info('KT: Sending Substring request to speak service.')
+#           response = self.send_request('I heard: "%s"' % new_msg)
+
+
+#        if self.speak_words:
+#            self.speak_words = False
+#            self.word_msg_start_cnt = self.word_msg_cnt
+#
+#            if msg.data == "":
+#                self.get_logger().info('KT: No words detected. ')
+#                self.speak_words = True
+#            else:
+#                self.get_logger().info('KT: Sending request to speak service.')
+#                response = self.send_request('I heard: "%s"' % msg.data)
+#                
+#        else:
+#            # Skip the next  word messages to avoid overlapping speech. 
+#            if self.word_msg_cnt - self.word_msg_start_cnt < 3:
+#                self.get_logger().info('KT: mgs:(%s) - Skipping this word message to avoid overlapping speech.' % self.word_msg_cnt )
+#
+#            else:
+#                self.speak_words = True
+#                self.get_logger().info('KT: Ready to speak again.')
 
         
 
