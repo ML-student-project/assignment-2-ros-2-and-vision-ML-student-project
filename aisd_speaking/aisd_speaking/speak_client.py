@@ -4,6 +4,7 @@ from std_msgs.msg import String
 from aisd_msgs.srv import Speak
 import rclpy
 from rclpy.node import Node
+import string
 
 class SpeakClient(Node):
     def __init__(self):
@@ -34,6 +35,12 @@ class SpeakClient(Node):
 
         # Preprocess msg.
         msg_lowercase = msg.data.lower()
+
+        # Remove punctuation marks.
+        translator = str.maketrans('', '', string.punctuation)
+        msg_lowercase = msg_lowercase.translate(translator)
+        self.get_logger().info('KT punc removed.: "%s"' % msg_lowercase)
+
         index_i_heard = msg_lowercase.find("i heard")
         index_end_heard = msg_lowercase.find(" stop")
         new_msg = ""
@@ -51,14 +58,14 @@ class SpeakClient(Node):
             if index_i_heard == 0:
                 new_msg = ""
             else:
-                new_msg = msg.data[0:index_i_heard]  # Get substring.
+                new_msg = msg_lowercase[0:index_i_heard]  # Get substring.
 
             self.get_logger().info('KT new words: "%s"' % new_msg)
             speak_msg = True
 
         elif (index_i_heard == -1 and index_end_heard >=0 ):
             # Eg:  xxxxx xxx end heard xx xx
-            new_msg = msg.data[index_end_heard+9:]  # Get substring.
+            new_msg = msg_lowercase[index_end_heard+5:]  # Get substring.
             self.get_logger().info('KT new words: "%s"' % new_msg)
             speak_msg = True
 
@@ -66,10 +73,10 @@ class SpeakClient(Node):
             # Eg: xxxxx xxx I heard x x x end heard
 
             if index_i_heard == 0:
-                new_msg = msg.data[index_end_heard+9:]    # Get substring.
+                new_msg = msg_lowercase[index_end_heard+5:]    # Get substring.
             else:
-                new_msg = msg.data[0:index_i_heard]    # Get substring.
-                new_msg += msg.data[index_end_heard+9:]  # Get substring.
+                new_msg = msg_lowercase[0:index_i_heard]    # Get substring.
+                new_msg += msg_lowercase[index_end_heard+5:]  # Get substring.
 
             self.get_logger().info('KT new words: "%s"' % new_msg)
             speak_msg = True

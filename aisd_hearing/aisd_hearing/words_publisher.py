@@ -28,7 +28,8 @@ class WordsPublisher(Node):
 
         start = time.perf_counter()
         self.get_logger().info('KT: starting whisper model load')
-        self.model = whisper.load_model("base")
+        self.model = whisper.load_model("small")
+        #self.model = whisper.load_model("base")
         self.get_logger().info('KT: end whisper model load')
         end = time.perf_counter()
         elapsed = end - start
